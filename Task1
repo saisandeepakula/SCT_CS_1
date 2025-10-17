@@ -1,0 +1,79 @@
+def caesar_cipher_for_kids(message, key, action):
+    """
+    Encrypts or Decrypts a message by shifting letters.
+    'action' should be 'encode' or 'decode'.
+    """
+    final_message = ""
+
+    # Check if we need to UN-SHIFT the letters
+    if action == 'decode':
+        # To decode, we just use the key to shift BACKWARDS!
+        key = -key
+
+    for char in message:
+        # 1. Skip characters that aren't letters (like spaces, !, or ?)
+        if not char.isalpha():
+            final_message += char
+            continue # Go to the next character
+
+        # 2. Figure out if it's a BIG letter or a small letter
+        if char.isupper():
+            # BIG letters start their counting from 'A' (which is position 0)
+            base_number = ord('A')
+        else:
+            # small letters start their counting from 'a' (which is position 0)
+            base_number = ord('a')
+
+        # 3. Find the letter's current position (0 to 25)
+        # Example: If char is 'C', its position is 2 (C - A)
+        current_position = ord(char) - base_number
+
+        # 4. Apply the secret key shift!
+        # We add the key, and use % 26 to make sure it wraps around (Z goes back to A)
+        new_position = (current_position + key) % 26
+
+        # 5. Convert the new position back to a letter
+        # We add the new position back to the 'A' or 'a' starting point
+        new_char_number = new_position + base_number
+
+        # 6. Add the new letter to our final secret message
+        final_message += chr(new_char_number)
+
+    return final_message
+
+# =========================================================
+
+# --- How to Run the Program ---
+
+print("Welcome to the Secret Code Machine!")
+
+# Get input from the user (a child)
+action_choice = input("Do you want to (E)ncode or (D)ecode? ").strip().lower()
+secret_message = input("What is your message? ").strip()
+
+# We make sure the key is a positive number
+while True:
+    try:
+        secret_key = int(input("What is your secret key number (like 3 or 5)? ").strip())
+        if secret_key >= 0:
+            break
+        else:
+            print("Please use a positive number!")
+    except ValueError:
+        print("That's not a number! Try again.")
+
+# Decide the action based on the choice
+if action_choice.startswith('e'):
+    mode = 'encode'
+elif action_choice.startswith('d'):
+    mode = 'decode'
+else:
+    mode = 'encode' # Default to encode if they type something silly
+
+# Generate the result!
+result = caesar_cipher_for_kids(secret_message, secret_key, mode)
+
+print("\n--- Secret Message Result ---")
+print(f"Your Action: {mode.capitalize()}")
+print(f"Your Key: {secret_key}")
+print(f"Your Secret Message is: {result}")
